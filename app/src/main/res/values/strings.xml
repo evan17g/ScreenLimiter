@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">ScreenLimiter</string>
+    <string name="accessibility_service_description">Monitors app launches to apply your configured start delays and mindful screen limits.</string>
+</resources>
