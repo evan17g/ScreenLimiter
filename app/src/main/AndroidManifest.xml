@@ -5,6 +5,7 @@
     <uses-permission
         android:name="android.permission.QUERY_ALL_PACKAGES"
         tools:ignore="QueryAllPackagesPermission" />
+    <uses-permission android:name="android.permission.KILL_BACKGROUND_PROCESSES" />
 
     <application
         android:allowBackup="true"
@@ -45,11 +46,6 @@
         <activity
             android:name=".ui.delay.AppDelayActivity"
             android:exported="false"
-            android:launchMode="singleInstance"
-            android:excludeFromRecents="true"
-            android:noHistory="true"
-            android:taskAffinity=""
-            android:finishOnTaskLaunch="true"
             android:theme="@style/Theme.ScreenLimiter.Translucent" />
 
     </application>
