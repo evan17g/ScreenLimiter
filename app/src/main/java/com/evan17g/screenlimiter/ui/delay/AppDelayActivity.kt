@@ -125,8 +125,8 @@ class AppDelayActivity : ComponentActivity() {
         if (packageName.isNotEmpty()) {
             AppUnlockManager.unlockApp(packageName)
         }
-        // Calling finish() leaves the unlocked app active in its task stack
-        finish()
+
+        finishAndRemoveTask()
         disableWindowAnimation()
     }
 }
