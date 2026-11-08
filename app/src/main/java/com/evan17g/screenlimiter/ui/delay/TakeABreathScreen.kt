@@ -76,10 +76,10 @@ fun TakeABreathScreen(
     // Calming breathing animation setup
     val infiniteTransition = rememberInfiniteTransition(label = "breathing")
     val pulseScale by infiniteTransition.animateFloat(
-        initialValue = 0.65f,
+        initialValue = 0.35f,
         targetValue = 1.0f,
         animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 4000, easing = FastOutSlowInEasing),
+            animation = tween(durationMillis = 7000, easing = FastOutSlowInEasing),
             repeatMode = RepeatMode.Reverse
         ),
         label = "pulseScale"
