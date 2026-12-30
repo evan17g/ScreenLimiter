@@ -11,6 +11,7 @@ import com.evan17g.screenlimiter.ui.delay.AppDelayActivity
 import com.evan17g.screenlimiter.ui.delay.AppDelayActivityState
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.combine
@@ -35,6 +36,11 @@ class ScreenLimiterAccessibilityService : AccessibilityService() {
     @Volatile
     private var monitoredAppsMap = mapOf<String, AppLimitConfig>()
 
+    private var grayscaleJob: Job? = null
+    private var currentMonitoredPackage: String? = null
+    private var activeSecondsInCurrentPhase = 0
+    private var isCurrentlyInGrayscale = false
+
     override fun onCreate() {
         super.onCreate()
         instance = this
@@ -50,6 +56,60 @@ class ScreenLimiterAccessibilityService : AccessibilityService() {
                 isLimiterActive = isEnabled
                 monitoredAppsMap = appsMap
                 Log.d(TAG, "Monitored apps updated: ${appsMap.keys}")
+            }
+        }
+
+        startGrayscaleMonitoring()
+    }
+
+    private fun startGrayscaleMonitoring() {
+        grayscaleJob?.cancel()
+        grayscaleJob = serviceScope.launch {
+            while (true) {
+                kotlinx.coroutines.delay(1000L)
+
+                val foregroundPkg = AppUnlockManager.currentForegroundPackage
+                val isUnlocked = foregroundPkg != null && AppUnlockManager.isAppUnlocked(foregroundPkg)
+                val config = if (isUnlocked && isLimiterActive) monitoredAppsMap[foregroundPkg] else null
+
+                if (config != null && config.isEnabled && config.grayscaleIntervalMinutes > 0 && config.grayscaleDurationMinutes > 0) {
+                    if (currentMonitoredPackage != foregroundPkg) {
+                        currentMonitoredPackage = foregroundPkg
+                        activeSecondsInCurrentPhase = 0
+                        isCurrentlyInGrayscale = false
+                        GrayscaleManager.setGrayscale(applicationContext, false)
+                    }
+
+                    activeSecondsInCurrentPhase++
+
+                    val intervalSec = config.grayscaleIntervalMinutes * 60
+                    val durationSec = config.grayscaleDurationMinutes * 60
+
+                    if (!isCurrentlyInGrayscale) {
+                        if (activeSecondsInCurrentPhase >= intervalSec) {
+                            isCurrentlyInGrayscale = true
+                            activeSecondsInCurrentPhase = 0
+                            GrayscaleManager.setGrayscale(applicationContext, true)
+                            Log.d(TAG, "Intermittent grayscale TRIGGERED for ${config.appName} (${config.grayscaleDurationMinutes}m duration)")
+                        }
+                    } else {
+                        if (activeSecondsInCurrentPhase >= durationSec) {
+                            isCurrentlyInGrayscale = false
+                            activeSecondsInCurrentPhase = 0
+                            GrayscaleManager.setGrayscale(applicationContext, false)
+                            Log.d(TAG, "Intermittent grayscale ENDED for ${config.appName}. Returning to normal color.")
+                        }
+                    }
+                } else {
+                    if (currentMonitoredPackage != null || isCurrentlyInGrayscale) {
+                        currentMonitoredPackage = null
+                        activeSecondsInCurrentPhase = 0
+                        if (isCurrentlyInGrayscale) {
+                            isCurrentlyInGrayscale = false
+                            GrayscaleManager.setGrayscale(applicationContext, false)
+                        }
+                    }
+                }
             }
         }
     }
@@ -137,6 +197,8 @@ class ScreenLimiterAccessibilityService : AccessibilityService() {
 
     override fun onDestroy() {
         super.onDestroy()
+        grayscaleJob?.cancel()
+        GrayscaleManager.setGrayscale(applicationContext, false)
         if (instance == this) {
             instance = null
         }
