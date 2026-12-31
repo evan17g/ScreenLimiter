@@ -31,7 +31,7 @@ To enable the permission complete the following steps:
       & "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" devices
     ```
 
-5. Now enter this command, replacing **<serial>** with the device serial number returned by the previous command.
+5. Now enter this command, replacing **\<serial\>** with the device serial number returned by the previous command.
 
     ```powershell
       & "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" -s <serial> shell pm grant com.yourpackage.name android.permission.WRITE_SECURE_SETTINGS
