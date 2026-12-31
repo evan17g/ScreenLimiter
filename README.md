@@ -34,7 +34,7 @@ To enable the permission complete the following steps:
 5. Now enter this command, replacing **\<serial\>** with the device serial number returned by the previous command.
 
     ```powershell
-      & "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" -s <serial> shell pm grant com.yourpackage.name android.permission.WRITE_SECURE_SETTINGS
+      & "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" -s <serial> shell pm grant com.evan17g.screenlimiter android.permission.WRITE_SECURE_SETTINGS
     ```
 
 ### Enable Accessibility Permissions
