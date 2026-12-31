@@ -8,6 +8,31 @@ The goal with both of these mechanisms is that they give the user more opportuni
 
 ## Setup
 
+### Download APK
 
+The first step to access the ScreenLimiter application is to download the Android Package Kit (APK) associated with the latest release. Navigate 
+[here](https://github.com/evan17g/ScreenLimiter/releases/latest) on your Android device to download the .apk file. Open the APK to begin the installation process.
 
-`& "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" shell pm grant com.evan17g.screenlimiter android.permission.WRITE_SECURE_SETTINGS`
+### Enable Color Correction Permissions
+
+The next step is to manually enable color correction permissions via `android.permission.WRITE_SECURE_SETTINGS` which is necessary to securely implement grayscale coloring without using overlay screens.
+The problem with this implementation is that it is designed to only be used by system applications, so you will need to manually grant the permission via USB Debugging.
+You can also choose to skip this step, but the grayscale feature will not work, so this is not recommended.
+
+To enable the permission complete the following steps:
+
+1. Enable USB Debugging via `Settings -> Developer Options -> USB Debugging`. Enable developer options by navigating to `Settings -> Software Information` and tapping seven times on the Build number.
+
+2. Connect your device to a laptop via USB cable.
+
+3. Open a PowerShell terminal and enter the following command:
+
+    ```powershell
+      & "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" shell pm grant com.evan17g.screenlimiter android.permission.WRITE_SECURE_SETTINGS
+    ```
+
+### Enable Accessibility Permissions
+
+The final step to setup the application is to grant accessibility permissions. To do this, start by opening the ScreenLimiter app.
+There will be a red banner informing you that permissions are required, and a button to take you to the necessary settings.
+After clicking this button, navigate to **Installed Services** and click on *ScreenLimiter*. You should not enable the shortcut; toggle the app itself.
