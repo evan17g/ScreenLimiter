@@ -69,10 +69,12 @@ class ScreenLimiterAccessibilityService : AccessibilityService() {
                 kotlinx.coroutines.delay(1000L)
 
                 val foregroundPkg = AppUnlockManager.currentForegroundPackage
-                val isUnlocked = foregroundPkg != null && AppUnlockManager.isAppUnlocked(foregroundPkg)
-                val config = if (isUnlocked && isLimiterActive) monitoredAppsMap[foregroundPkg] else null
+                val config = if (isLimiterActive) monitoredAppsMap[foregroundPkg] else null
+                val isActiveForGrayscale = foregroundPkg != null && config != null &&
+                        (config.startDelaySeconds <= 0 || AppUnlockManager.isAppUnlocked(foregroundPkg))
+                val activeConfig = if (isActiveForGrayscale) config else null
 
-                if (config != null && config.isEnabled && config.grayscaleIntervalMinutes > 0 && config.grayscaleDurationMinutes > 0) {
+                if (activeConfig != null && activeConfig.isEnabled && activeConfig.grayscaleIntervalMinutes > 0 && activeConfig.grayscaleDurationMinutes > 0) {
                     if (currentMonitoredPackage != foregroundPkg) {
                         currentMonitoredPackage = foregroundPkg
                         activeSecondsInCurrentPhase = 0
@@ -82,22 +84,22 @@ class ScreenLimiterAccessibilityService : AccessibilityService() {
 
                     activeSecondsInCurrentPhase++
 
-                    val intervalSec = config.grayscaleIntervalMinutes * 60
-                    val durationSec = config.grayscaleDurationMinutes * 60
+                    val intervalSec = activeConfig.grayscaleIntervalMinutes * 60
+                    val durationSec = activeConfig.grayscaleDurationMinutes * 60
 
                     if (!isCurrentlyInGrayscale) {
                         if (activeSecondsInCurrentPhase >= intervalSec) {
                             isCurrentlyInGrayscale = true
                             activeSecondsInCurrentPhase = 0
                             GrayscaleManager.setGrayscale(applicationContext, true)
-                            Log.d(TAG, "Intermittent grayscale TRIGGERED for ${config.appName} (${config.grayscaleDurationMinutes}m duration)")
+                            Log.d(TAG, "Intermittent grayscale TRIGGERED for ${activeConfig.appName} (${activeConfig.grayscaleDurationMinutes}m duration)")
                         }
                     } else {
                         if (activeSecondsInCurrentPhase >= durationSec) {
                             isCurrentlyInGrayscale = false
                             activeSecondsInCurrentPhase = 0
                             GrayscaleManager.setGrayscale(applicationContext, false)
-                            Log.d(TAG, "Intermittent grayscale ENDED for ${config.appName}. Returning to normal color.")
+                            Log.d(TAG, "Intermittent grayscale ENDED for ${activeConfig.appName}. Returning to normal color.")
                         }
                     }
                 } else {
