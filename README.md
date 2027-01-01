@@ -21,24 +21,36 @@ You can also choose to skip this step, but the grayscale feature will not work, 
 
 To enable the permission complete the following steps:
 
-1. Enable USB Debugging via `Settings -> Developer Options -> USB Debugging`. Enable developer options by navigating to `Settings -> Software Information` and tapping seven times on the Build number.
+1. From your mobile device, enable USB Debugging via `Settings -> Developer Options -> USB Debugging`. If necessary, you can enable developer options by navigating to `Settings -> Software Information` and tapping seven times on the Build number.
 
-2. Connect your device to a laptop via USB cable.
+2. Connect your device to a computer via USB cable.
 
-3. Open a PowerShell terminal and enter the following command to view connected devices. Assuming USB debugging is active, your phone should be listed.
+3. From your computer, check if you have the Android Debug Bridge installed (adb):
 
-    ```powershell
-      & "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" devices
+    ```shell
+       adb version
     ```
 
-5. Now enter this command, replacing **\<serial\>** with the device serial number returned by the previous command.
+    If it is not installed, you should acquire it before continuing. The Windows command to do so is as follows:
+
+    ```shell
+       winget install -e --id Google.PlatformTools
+    ```
+
+5. Open a terminal session and enter the following command to view connected devices. Assuming USB debugging is active, your phone should be listed.
 
     ```powershell
-      & "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" -s <serial> shell pm grant com.evan17g.screenlimiter android.permission.WRITE_SECURE_SETTINGS
+      adb devices
+    ```
+
+6. Now enter this command, replacing **\<serial\>** with the device serial number returned by the previous command.
+
+    ```powershell
+      adb -s <serial> shell pm grant com.evan17g.screenlimiter android.permission.WRITE_SECURE_SETTINGS
     ```
 
 ### Enable Accessibility Permissions
 
-The final step to setup the application is to grant accessibility permissions. To do this, start by opening the ScreenLimiter app.
+The final step to setup the application is to grant accessibility permissions. To do this, start by opening the ScreenLimiter app on your phone.
 There will be a red banner informing you that permissions are required, and a button to take you to the necessary settings.
 After clicking this button, navigate to **Installed Services** and click on *ScreenLimiter*. You should not enable the shortcut; toggle the app itself.
