@@ -54,3 +54,8 @@ To enable the permission complete the following steps:
 The final step to setup the application is to grant accessibility permissions. To do this, start by opening the ScreenLimiter app on your phone.
 There will be a red banner informing you that permissions are required, and a button to take you to the necessary settings.
 After clicking this button, navigate to **Installed Services** and click on *ScreenLimiter*. You should not enable the shortcut; toggle the app itself.
+
+## Update Instructions
+
+If you already have the app installed and configured on your mobile device, you can update to a new version without losing your cached data or granted permissions.
+Simply navigate to the [latest release page](https://github.com/evan17g/ScreenLimiter/releases/latest) and download the newest APK file on your phone. Once you open the apk it will give you the option to apply the update.
